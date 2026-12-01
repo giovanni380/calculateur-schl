@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur SCHL multilogements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Calculateur SCHL multilogements — Les Investissements Giovanni Fares Inc.
+   Couleurs : charbon (#232323), gris chaud et crème (#f4f2ee), comme la signature courriel.
+   Polices : Georgia (titres), Inter (texte et chiffres).
+   Mise en page : champs à gauche, résultat en direct à droite, tableau comparatif en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#161513);--panel:light-dark(#ffffff,#1f1e1b);--ink:light-dark(#232323,#ece8e0);--mute:light-dark(#6f6b64,#a29d93);--line:light-dark(#e4e0d8,#34322d);--navy:#232323;--navy2:light-dark(#232323,#2b2a27);--red:#5f5a52;--ok:light-dark(#0f7a3d,#4cd48a);--warn:light-dark(#b3261e,#ff8a80);--field:light-dark(#fff,#1a1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Georgia,'Times New Roman',serif}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:#fff;padding-bottom:clamp(20px,3vw,36px);border-bottom:3px solid #c9c2b4}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mono{width:52px;height:52px;flex:none}
+.brand b{display:block;font:italic 400 17px/1.3 Georgia,'Times New Roman',serif;letter-spacing:.3px}
+.brand small{display:block;font:400 11px/1.4 Inter,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#bdb8ae}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:400;letter-spacing:.5px}
+header p{margin:0;max-width:68ch;color:#d8d3c9}
+.steps{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:#d8d3c9}
+.steps b{color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+@media(max-width:900px){.side{position:static;order:-1}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 6px;margin:0 0 16px;background:var(--panel)}
+legend{font:700 17px Georgia,'Times New Roman',serif;padding:0 6px}
+legend .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:8px}
+.fs-note{font-size:13px;color:var(--mute);margin:-2px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row[hidden]{display:none}
+.row label{font-size:15px}
+.row label small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.row.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.inp{position:relative}
+.inp input,.selbox{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;text-align:right;padding:0 30px 0 10px}
+.selbox{text-align:left;padding:0 10px}
+.txt{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 10px}
+.inp.lock input{background:transparent;border-style:dashed;color:var(--mute);cursor:default}
+.inp span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) 140px}.row.wide{grid-template-columns:minmax(0,1fr)}}
+.ve{margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.45;color:var(--mute);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.ve:empty{display:none}
+.ve b{color:var(--ink);font:700 16px Georgia,'Times New Roman',serif;white-space:nowrap}
+.ve .up{color:var(--warn)}.ve .dn{color:var(--ok)}
+.ve button{min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.advv{display:inline-block;min-width:60px;text-align:right;color:var(--mute)}
+/* Rôle des loyers */
+.rr{margin:2px 0 8px}
+.rrt{width:100%;font-size:15px}
+.rrt th,.rrt td{padding:4px 6px;border-bottom:1px dashed var(--line);text-align:right;position:static;background:none;min-width:0}
+.rrt thead th{background:none;color:var(--mute);font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.rrt th:first-child,.rrt td:first-child{width:48px;text-align:left;color:var(--mute);position:static;background:none;min-width:0}
+.rrt td:nth-child(3),.rrt th:nth-child(3){width:70px;text-align:center}
+.rrt td:last-child,.rrt th:last-child{width:44px}
+.rrt .inp input{height:40px}
+.rrt input[type=checkbox]{width:22px;height:22px;accent-color:#232323}
+.rrt tfoot td{border:0;font-weight:700;padding-top:8px}
+.rr-del{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}
+.rr-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
+.rr-add input{width:72px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;text-align:right;padding:0 8px}
+.rr-add .btn{min-height:40px}
+/* Résultat */
+.verdict{background:var(--navy2);color:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(35,35,35,.22)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{min-height:40px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.big{font-size:clamp(36px,5.5vw,54px);font-weight:700;line-height:1;margin:2px 0 4px;white-space:nowrap}
+.k{font-size:13px;color:#c9c4ba}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.kv b{display:block;font:700 19px Georgia,'Times New Roman',serif;white-space:nowrap}
+@media(max-width:420px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flag{border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.flag.ok{background:#e7f7ee;color:#0b5b2e}.flag.no{background:#fde9e7;color:#8c1d16}
+.flag strong{display:block;font:800 17px Georgia,'Times New Roman',serif;margin-bottom:2px}
+.meter{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin:10px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:#e9e3d6;border-radius:6px;transition:width .3s}
+.meter em{position:absolute;left:95%;top:-3px;bottom:-3px;width:2px;background:#8a8a8a}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:21px;font-weight:400;line-height:1.2}
+.cash-l{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.cash-l span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cash-l small{display:block;font-size:12px;color:var(--mute)}
+.cash-l.tot{border-top:2px solid var(--ink);font:700 18px Georgia,'Times New Roman',serif;padding-top:8px;margin-top:2px}
+.lv-sub{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.lv b{display:block;font:700 16px/1.3 Georgia,'Times New Roman',serif}
+.lv span{display:block;font-size:13px;line-height:1.4;color:var(--mute)}
+.lv button,.lv-undo{min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.lv-undo{margin-top:8px;width:100%}
+.lv-fixed{margin-top:4px;padding:11px 12px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.45;color:var(--mute)}
+.lv-fixed b{display:block;color:var(--ink);font:700 14px Georgia,'Times New Roman',serif;margin-bottom:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--warn)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.summary div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.summary span{display:block;font-size:13px;color:var(--mute)}.summary b{font:700 18px Georgia,'Times New Roman',serif;white-space:nowrap}
+@media(max-width:600px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:400}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+#cmp th:first-child,#cmp td:first-child,.adv th:first-child,.adv td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1;white-space:normal;min-width:190px}
+thead th{background:var(--navy);color:#fff;font:700 14px Georgia,'Times New Roman',serif;vertical-align:bottom}
+#cmp thead th:first-child,.adv thead th:first-child{background:var(--navy)}
+thead th.sel{background:var(--red)}
+tr.hl td{font-weight:700;background:var(--panel)}#cmp tr.hl td:first-child{background:var(--panel)}
+td.sel{background:light-dark(#ebe6dc,#2a2824)}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--warn);font-weight:600}
+tr.extra{display:none}#cmp.all tr.extra{display:table-row}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel);margin-top:16px}
+summary{cursor:pointer;font:700 17px Georgia,'Times New Roman',serif;min-height:32px}
+.adv{width:100%;font-size:14px}.adv th,.adv td{padding:6px}.adv td:first-child{background:var(--panel)!important}
+.note{font-size:13px;color:var(--mute);max-width:90ch}
+footer.band{background:var(--navy);color:#d8d3c9;font-size:14px}
+footer a{color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}#cmp th:first-child,#cmp td:first-child{min-width:140px}}
+.print-only{display:none}
+@media print{
+ @page{size:letter;margin:12mm}
+ :root{color-scheme:light}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:11px}
+ header.band,#form,.btns,.chips,.toast,#advbox,details,.lv button,.lv-undo,#more,.no-print{display:none!important}
+ .print-only{display:block}
+ .band{padding:6px 0}
+ .grid{display:block}
+ .side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .verdict{grid-column:1/-1;box-shadow:none;background:#fff;color:#000;border:1.5px solid #232323;padding:12px}
+ .verdict .k{color:#444}.meter{background:#ddd}.meter i{background:#232323}
+ .big{font-size:30px}
+ .card{break-inside:avoid;padding:10px 12px}
+ .card h3{font-size:16px}
+ .cash-l{font-size:11px;padding:3px 0}.cash-l.tot{font-size:13px}
+ .lv{padding:5px 0}.lv b{font-size:12px}.lv span,.lv-fixed{font-size:10px}
+ .summary{grid-template-columns:repeat(4,1fr);gap:6px}.summary div{padding:6px 8px}.summary b{font-size:13px}
+ h2{font-size:18px}
+ table{font-size:10px}th,td{padding:3px 6px}
+ .scroll{overflow:visible;border:0}
+ #cmp th:first-child,#cmp td:first-child{min-width:0}
+ #port-sec{break-before:page}
+ .cash-l small,.lv-sub{font-size:9.5px}
+ footer.band{background:none;color:#333;font-size:9px;padding-top:10px}footer a{color:#333}footer b{color:#000!important}
+}
+.rpt{border-bottom:2px solid #232323;padding-bottom:8px;margin-bottom:12px}
+.rpt .r1{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rpt b{font:italic 400 15px Georgia,serif}
+.rpt h1{font-size:22px;margin:2px 0 0;color:#000}
+.rpt p{margin:4px 0 0;font-size:11px;color:#333}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="brand"><svg class="mono" viewBox="0 0 52 52" aria-hidden="true"><rect x=".5" y=".5" width="51" height="51" fill="#232323" stroke="#c9c2b4"/><rect x="4.5" y="4.5" width="43" height="43" fill="none" stroke="#c9c2b4" stroke-width=".6"/><text x="26" y="33.5" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="20" letter-spacing="1" fill="#f4f2ee">GF</text></svg><div><b>Les Investissements Giovanni Fares Inc.</b><small>Giovanni Fares · Président · Investisseur immobilier</small></div></div>
+  <h1>Calculateur SCHL pour multilogements</h1>
+  <p>Comparez MLI Select (100, 70 et 50 points) et la SCHL standard. Voyez le prêt, l'argent requis à l'achat et ce qu'il faudrait changer pour financer à 95 %.</p>
+  <div class="steps"><span><b>1.</b> Prix et municipalité</span><span><b>2.</b> Loyer de chaque logement</span><span><b>3.</b> Dépenses de l'année</span><span><b>4.</b> Lisez le résultat à droite</span></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div class="print-only rpt">
+   <div class="r1"><div><b>Les Investissements Giovanni Fares Inc.</b><h1>Analyse de financement SCHL</h1></div><p id="rptDate"></p></div>
+   <p id="rptAddr"></p>
+  </div>
+ </div>
+ <div class="wrap grid">
+  <form id="form" autocomplete="off" novalidate>
+   <fieldset>
+    <legend>Dossier</legend>
+    <div class="row wide"><label for="addr">Adresse de l'immeuble</label><input id="addr" class="txt" placeholder="ex. 1234, rue Principale, Laval"></div>
+    <div class="row wide"><label for="deals">Dossiers enregistrés<small>Gardés dans ce navigateur seulement.</small></label><select id="deals" class="selbox"></select></div>
+    <div class="btns" style="padding:8px 0 10px"><button type="button" class="btn pri" id="dSave">Enregistrer le dossier</button><button type="button" class="btn" id="dNew">Nouveau dossier</button><button type="button" class="btn danger" id="dDel">Supprimer</button></div>
+   </fieldset>
+   <div id="fields"></div>
+   <details id="advbox">
+    <summary>Paramètres des programmes SCHL (fixes)</summary>
+    <p class="fs-note">Critères SCHL pour immeubles existants et grille de primes en vigueur depuis le 14 juillet 2025. Ils ne peuvent pas être modifiés.</p>
+    <div class="scroll"><table class="adv" id="advtable"></table></div>
+    <div class="row" style="margin-top:8px"><label for="feePerUnit">Droits SCHL par logement</label><div class="inp lock"><input id="feePerUnit" readonly tabindex="-1" aria-readonly="true"><span>$</span></div></div>
+    <div class="row"><label for="surcharge">Surprime par tranche de 5 ans au-delà de 25 ans</label><div class="inp lock"><input id="surcharge" readonly tabindex="-1" aria-readonly="true"><span>%</span></div></div>
+    <div class="row"><label for="tvqPrime">Taxe (TVQ) sur la prime, payable comptant</label><div class="inp lock"><input id="tvqPrime" readonly tabindex="-1" aria-readonly="true"><span>%</span></div></div>
+   </details>
+   <div class="btns" style="margin-top:16px">
+    <button type="button" class="btn" id="example">Charger l'exemple</button>
+    <button type="button" class="btn" id="clear">Tout effacer</button>
+   </div>
+  </form>
+
+  <aside class="side" aria-live="polite">
+   <div class="verdict">
+    <div class="chips" id="chips" role="group" aria-label="Programme affiché"></div>
+    <div class="k" id="vName">Prêt hypothécaire possible</div>
+    <div class="big" id="vLoan">—</div>
+    <div class="k" id="vPct">—</div>
+    <div class="meter" aria-hidden="true"><i id="vBar"></i><em></em></div>
+    <div class="kv">
+     <div><span class="k">Mise de fonds</span><b id="vDown">—</b></div>
+     <div><span class="k">Versement / mois</span><b id="vPay">—</b></div>
+     <div><span class="k">Liquidité / an</span><b id="vCash">—</b></div>
+    </div>
+    <div class="flag" id="vFlag"></div>
+   </div>
+   <div class="card" id="cashBox" hidden></div>
+   <div class="card" id="levers" hidden></div>
+   <div class="btns">
+    <button type="button" class="btn pri" id="print">Rapport PDF</button>
+    <button type="button" class="btn" id="copy">Copier le résumé</button>
+    <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:giofares@hotmail.com?subject=Analyse%20SCHL%20multilogement">Parler à Giovanni</a>
+   </div>
+   <p class="note no-print" style="margin:0">Giovanni Fares, président · Les Investissements Giovanni Fares Inc. · 514-546-4242 · giofares@hotmail.com</p>
+  </aside>
+ </div>
+</main>
+
+<section class="band" style="padding-top:0" id="port-sec">
+ <div class="wrap">
+  <h2>Portrait de l'immeuble</h2>
+  <p class="note" style="margin:0 0 12px">Revenu net calculé avec les normes de la SCHL (gestion, entretien et autres coûts normalisés).</p>
+  <div class="summary" id="summary"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0" id="cmp-sec">
+ <div class="wrap">
+  <h2>Analyse comparative</h2>
+  <p class="note" style="margin:0 0 12px">Le prêt retenu est le plus bas entre le maximum selon le ratio prêt-valeur (RPV) et le maximum selon le ratio de couverture de la dette (RCD). La prime SCHL et les droits s'ajoutent au prêt.</p>
+  <div class="scroll"><table id="cmp"></table></div>
+  <div class="btns" style="margin-top:10px"><button type="button" class="btn" id="more" aria-expanded="false">Afficher tous les détails</button></div>
+  <details>
+   <summary>Comment c'est calculé</summary>
+   <ul class="note">
+    <li><b>Prêt selon le RCD :</b> le versement annuel sur le prêt de base (avant prime et droits SCHL, comme le calculent les courtiers hypothécaires) ne peut dépasser revenu net ÷ RCD minimum (1,10 pour MLI Select, 1,30 pour la SCHL standard).</li>
+    <li><b>Valeur de prêt :</b> le RPV s'applique à la plus basse entre le prix et la valeur de prêt établie par l'évaluation ou la SCHL. Le financement à 95 % est mesuré sur le prix d'achat.</li>
+    <li><b>Valeur économique :</b> prêt de base maximal selon le RCD ÷ RPV maximal du programme.</li>
+    <li><b>Prime SCHL :</b> taux de base selon le RPV (2,60 % jusqu'à 65 %, 2,85 % à 70 %, 3,35 % à 75 %, 4,35 % à 80 %, 5,35 % à 85 %, 5,90 % à 90 %, 6,15 % au-delà), plus 0,25 % par tranche de 5 ans d'amortissement au-delà de 25 ans, moins l'escompte MLI Select (10 % à 50 points, 20 % à 70 points, 30 % à 100 points). Au Québec, une taxe de 9 % sur la prime est payable comptant chez le notaire.</li>
+    <li><b>Droits de mutation :</b> barème 2026 (0,5 % jusqu'à 62 900 $, 1 % jusqu'à 315 000 $, 1,5 % au-delà), avec les tranches supérieures de Montréal (jusqu'à 4 %) ou le taux de 3 % au-delà de 500 000 $ de Laval, Saint-Jérôme, Mirabel, Saint-Eustache et Sainte-Thérèse. Taux à confirmer avec le notaire. Calculés sur le prix; la base réelle est la plus élevée entre le prix et l'évaluation municipale ajustée.</li>
+    <li><b>MLI Select, immeubles existants :</b> 50 points = jusqu'à 85 % et 40 ans; 70 points = jusqu'à 95 % et 45 ans; 100 points = jusqu'à 95 % et 50 ans. Les points viennent d'engagements d'abordabilité (loyers à 30 % ou moins du revenu médian des locataires), d'efficacité énergétique ou d'accessibilité.</li>
+    <li><b>Versements :</b> intérêts composés semestriellement, comme pour les prêts hypothécaires canadiens.</li>
+    <li><b>Rendements :</b> liquidité ÷ argent requis à l'achat; « + capitalisation » ajoute le capital remboursé la première année; « total » ajoute la plus-value prévue. « Revenu net ÷ mise de fonds » est le rendement affiché par les courtiers.</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p style="margin:0 0 8px"><b style="color:#fff">Mention importante.</b> Cet outil donne une estimation seulement. Le prêt final dépend de l'évaluation agréée, des documents de l'immeuble, du dossier de l'emprunteur, du taux en vigueur et de l'approbation de la SCHL et du prêteur. Les taux ne sont pas garantis. Confirmez toujours avec un courtier hypothécaire avant de faire une offre.</p>
+  <p style="margin:0">Sources : SCHL, <a href="https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/multi-unit-insurance/mliselect">MLI Select</a> · grille de primes multilogements en vigueur le 14 juillet 2025 · <a href="https://www.quebec.ca/gouvernement/gestion-municipale/finances-fiscalite-municipales/fiscalite/droits-mutations-immobilieres">droits sur les mutations immobilières 2026</a>.</p>
+ </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+// ===== Règles fixes (à mettre à jour ici seulement) =====
+const PREMIUM_BANDS = [ // RPV max (%) -> prime de base SCHL, location standard, achat/refinancement (en vigueur 14 juillet 2025)
+  [65, 2.60], [70, 2.85], [75, 3.35], [80, 4.35], [85, 5.35], [90, 5.90], [100, 6.15]
+];
+const NORMES={vacancy:3,mgmtPct:4.25,maintPerUnit:700,cmhcOtherPct:1,feePerUnit:150,surcharge:0.25,tvqPrime:9};
+const MAJ3=[[62900,.5],[315000,1],[500000,1.5],[Infinity,3]]; // 3 % au-delà de 500 000 $
+const MUTATION={ // barèmes 2026 (à confirmer avec le notaire)
+ mtl:{label:'Montréal',b:[[62900,.5],[315000,1],[552300,1.5],[1104700,2],[2136500,2.5],[3113000,3.5],[Infinity,4]]},
+ laval:{label:'Laval',b:MAJ3},
+ stjerome:{label:'Saint-Jérôme',b:MAJ3},
+ mirabel:{label:'Mirabel',b:MAJ3},
+ steustache:{label:'Saint-Eustache',b:MAJ3},
+ stetherese:{label:'Sainte-Thérèse',b:MAJ3},
+ base:{label:'Autre ville des Laurentides (barème de base)',b:[[62900,.5],[315000,1],[Infinity,1.5]]},
+ maj:{label:'Autre ville avec taux majoré au-delà de 500 000 $',b:null}
+};
+const SCEN_DEFAULT=[ // paramètres des programmes : fixes
+ {id:'s100',name:'MLI Select 100 pts',short:'100 pts',cmhc:1,mli:1,ltv:95,amort:50,dcr:1.10,discount:30},
+ {id:'s70',name:'MLI Select 70 pts',short:'70 pts',cmhc:1,mli:1,ltv:95,amort:45,dcr:1.10,discount:20},
+ {id:'s50',name:'MLI Select 50 pts',short:'50 pts',cmhc:1,mli:1,ltv:85,amort:40,dcr:1.10,discount:10},
+ {id:'std',name:'SCHL standard',short:'SCHL std',cmhc:1,ltv:85,amort:40,dcr:1.30,discount:0}
+];
+const scen=SCEN_DEFAULT;
+
+// ===== Moteur de calcul =====
+function mRate(rate) { return Math.pow(1 + rate / 200, 1 / 6) - 1; } // composition semestrielle (Canada)
+function payment(P, rate, years) {
+  const r = mRate(rate), n = years * 12;
+  if (P <= 0) return 0;
+  if (r === 0) return P / n;
+  return P * r / (1 - Math.pow(1 + r, -n));
+}
+function pvFromPayment(M, rate, years) {
+  const r = mRate(rate), n = years * 12;
+  if (M <= 0) return 0;
+  if (r === 0) return M * n;
+  return M * (1 - Math.pow(1 + r, -n)) / r;
+}
+function balanceAfter(P, rate, years, months) {
+  const r = mRate(rate), M = payment(P, rate, years);
+  if (r === 0) return P - M * months;
+  return P * Math.pow(1 + r, months) - M * (Math.pow(1 + r, months) - 1) / r;
+}
+function premiumRate(ltvPct, amort, discountPct, bands, surchargePer5) {
+  const b = bands.find(x => ltvPct <= x[0] + 1e-9) || bands[bands.length - 1];
+  const extra = Math.max(0, Math.ceil((amort - 25 - 1e-9) / 5)) * surchargePer5;
+  const gross = b[1] + extra;
+  return { base: b[1], surcharge: extra, gross, net: gross * (1 - discountPct / 100) };
+}
+function mutationTax(base, muni, majRate) {
+  const m = MUTATION[muni] || MUTATION.base;
+  const b = m.b || [[62900,.5],[315000,1],[500000,1.5],[Infinity,Math.min(3,Math.max(1.5,majRate||3))]];
+  let t = 0, prev = 0;
+  for (const [cap, r] of b) { if (base <= prev) break; t += (Math.min(base, cap) - prev) * r / 100; prev = cap; }
+  return t;
+}
+function computeScenario(p, s) {
+  const noi = s.cmhc ? p.noi : p.noiConv;
+  const lendVal = Math.min(p.price, p.lendValue || p.price);
+  const loanLTV = s.ltv / 100 * lendVal;
+  const loanDCR = pvFromPayment(noi / s.dcr / 12, s.rate, s.amort); // méthode des courtiers : RCD sur le prêt de base
+  const loan = Math.max(0, Math.min(loanLTV, loanDCR));
+  const binding = loanDCR < loanLTV ? 'RCD' : (lendVal < p.price ? 'VP' : 'RPV');
+  const econValue = loanDCR / (s.ltv / 100);
+  const ltvPct = lendVal > 0 ? loan / lendVal * 100 : 0;
+  const prem = s.cmhc ? premiumRate(ltvPct, s.amort, s.discount, PREMIUM_BANDS, p.surcharge) : { net: 0, gross: 0, base: 0, surcharge: 0 };
+  const premium = loan * prem.net / 100;
+  const fees = s.cmhc ? p.feePerUnit * p.units : 0;
+  const total = loan + premium + fees;
+  const monthly = payment(total, s.rate, s.amort);
+  const annual = monthly * 12;
+  const cash = noi - annual;
+  const down = p.price - loan;
+  const qst = premium * p.tvqPrime / 100;
+  const cashNeeded = down + qst + p.mutation + p.acqFees + (s.mli ? p.energyFee : 0);
+  const principal1 = total - balanceAfter(total, s.rate, s.amort, 12);
+  const appreciation = p.price * p.appr / 100;
+  const need95Loan = 0.95 * p.price;
+  return {
+    noi, lendVal, loanLTV, loanDCR, loan, binding, econValue, ltvPct, financingPct: p.price ? loan / p.price * 100 : 0,
+    prem, premium, fees, total, monthly, annual, cash, down, qst, cashNeeded,
+    dcrReal: annual ? noi / annual : 0,
+    principal1, coc: cashNeeded > 0 ? cash / cashNeeded * 100 : 0,
+    cocCap: cashNeeded > 0 ? (cash + principal1) / cashNeeded * 100 : 0,
+    totalRet: cashNeeded > 0 ? (cash + principal1 + appreciation) / cashNeeded * 100 : 0,
+    noiOnDown: down > 0 ? noi / down * 100 : 0,
+    capOnEcon: econValue ? noi / econValue * 100 : 0,
+    valuePerUnit: p.units ? econValue / p.units : 0,
+    reaches95: s.ltv >= 95 && loan >= need95Loan - 1,
+    canReach95: s.ltv >= 95,
+    noiFor95: s.dcr * payment(need95Loan, s.rate, s.amort) * 12
+  };
+}
+function computeProperty(i) {
+  const gross = i.revenues.reduce((a, b) => a + (+b || 0), 0);
+  const vac = gross * i.vacancy / 100;
+  const egi = gross - vac;
+  const mgmt = egi * i.mgmtPct / 100;
+  const maint = i.maintPerUnit * i.units;
+  const cmhcOther = egi * i.cmhcOtherPct / 100;
+  const actual = i.expenses.reduce((a, b) => a + (+b || 0), 0);
+  const totalExp = actual + mgmt + maint + cmhcOther;
+  let noi = egi - totalExp;
+  if (i.noiOverride > 0) noi = i.noiOverride;
+  const noiConv = i.noiOverride > 0 ? i.noiOverride : noi + cmhcOther;
+  return {
+    gross, vac, egi, mgmt, maint, cmhcOther, actual, totalExp, noi, noiConv,
+    expRatio: egi ? totalExp / egi * 100 : 0,
+    grm: gross ? i.price / gross : 0, nrm: noi ? i.price / noi : 0, cap: i.price ? noi / i.price * 100 : 0,
+    perUnit: i.units ? i.price / i.units : 0,
+    price: i.price, lendValue: i.lendValue, units: i.units, feePerUnit: i.feePerUnit, surcharge: i.surcharge, appr: i.appr,
+    tvqPrime: i.tvqPrime, mutation: i.mutation, acqFees: i.acqFees, energyFee: i.energyFee
+  };
+}
+
+// ===== Interface =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parse=v=>{const n=parseFloat(String(v??'').replace(/[\s  $%]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const money=n=>isFinite(n)?Math.round(n).toLocaleString('fr-CA')+' $':'—';
+const pct=(n,d=2)=>isFinite(n)?n.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d})+' %':'—';
+const num=(n,d=2)=>isFinite(n)?n.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+
+const SECTIONS=[
+ {t:'Immeuble',items:[['price',"Prix d'achat",'$'],['lendValue','Valeur de prêt SCHL (si connue)','$',"Fixée par l'évaluation agréée. Vide = prix d'achat."],['muni','Municipalité (droits de mutation)','select'],['muniRate','Taux majoré au-delà de 500 000 $ (max 3 %)','%']]},
+ {t:'Logements et loyers',note:'Un logement par ligne, loyer par mois selon le bail. Cochez « Vacant » si le montant est un loyer de marché estimé.',items:[['units','','rentroll'],['rPark','Stationnement (total par mois)','$'],['rStor','Rangements (total par mois)','$'],['rLaund','Buanderie (total par mois)','$'],['rOther','Autres revenus (total par mois)','$'],['vacancy','Vacance et mauvaises créances (fixe)','%']]},
+ {t:'Dépenses par année',note:'Montants réels de l\'année. Laissez vide ce qui est payé par les locataires.',items:[['eTaxM','Taxes municipales','$'],['eTaxS','Taxes scolaires','$'],['eIns','Assurances','$'],['eElec','Électricité','$'],['eHeat','Chauffage','$'],['eSnow','Déneigement','$'],['eJan','Conciergerie','$'],['eOther','Autres (internet, gazon, ascenseur…)','$']]},
+ {t:'Normes SCHL (fixes)',lock:1,note:'La SCHL remplace la gestion et l\'entretien réels par ces montants standards. Ils ne peuvent pas être modifiés.',items:[['mgmtPct','Gestion (% des revenus bruts effectifs)','%'],['maintPerUnit','Entretien par logement','$'],['cmhcOtherPct','Autres coûts SCHL (% des revenus bruts effectifs)','%']]},
+ {t:'Financement',items:[['rateC','Taux SCHL, terme 5 ans','%'],['appr','Plus-value annuelle prévue','%'],['noiOverride','Revenu net connu (optionnel, remplace le calcul)','$']]},
+ {t:"Frais d'achat (estimations)",note:'Vos coûts habituels pour un multilogement. Remplacez-les par vos soumissions.',items:[['fNot','Notaire','$'],['fApp','Évaluation agréée (exigée par le prêteur)','$'],['fInsp','Inspection','$'],['fEnv','Évaluation environnementale phase 1','$'],['fEnergy','Étude d\'efficacité énergétique','$','MLI Select seulement.'],['fOther','Autres frais (avocat, courtage, ajustements)','$']]}
+];
+const DEFAULTS={price:'',lendValue:'',muniRate:3,rPark:'',rStor:'',rLaund:'',rOther:'',eTaxM:'',eTaxS:'',eIns:'',eElec:'',eHeat:'',eSnow:'',eJan:'',eOther:'',rateC:4.30,appr:2,noiOverride:'',fNot:2500,fApp:3500,fInsp:2000,fEnv:2400,fEnergy:3500,fOther:0,...NORMES};
+const MONEY_KEYS=new Set(SECTIONS.flatMap(s=>s.items.filter(i=>i[2]==='$').map(i=>i[0])).concat(['feePerUnit']));
+const NUM_KEYS=Object.keys(DEFAULTS);
+const EX_RENTS=[1250,1195,1180,1210,1175,1190,1168,1170];
+const EXAMPLE={addr:'Exemple – 8 logements fictifs',muni:'mtl',sel:'s100',units:EX_RENTS.map(r=>({r,x:0})),v:{...DEFAULTS,price:1670000,rPark:0,rStor:0,rLaund:0,rOther:0,eTaxM:13200,eTaxS:1100,eIns:5600,eElec:1200,eHeat:0,eSnow:1233,eJan:0,eOther:0}};
+const BLANK={addr:'',muni:'laval',sel:'s100',units:[],v:{...DEFAULTS}};
+let units=[], sel='s100', last=null, undo=null;
+
+function fieldRow(s,[k,l,u,help]){
+ if(u==='rentroll')return `<div class="rr"><table class="rrt"><thead><tr><th>#</th><th>Loyer / mois</th><th>Vacant</th><th></th></tr></thead><tbody id="rrBody"></tbody><tfoot><tr><td></td><td id="rrTot"></td><td colspan="2" id="rrCnt" style="text-align:left;font-weight:400;color:var(--mute)"></td></tr></tfoot></table><div class="rr-add"><button type="button" class="btn" id="rrAdd">+ Ajouter un logement</button><span>ou</span><input id="rrN" inputmode="numeric" aria-label="Nombre de logements à ajouter" placeholder="Nb"><span>logements à</span><input id="rrR" inputmode="decimal" aria-label="Loyer par mois de ces logements" placeholder="Loyer"><span>$</span><button type="button" class="btn" id="rrFill">Ajouter</button></div></div>`;
+ const lk=s.lock||(k in NORMES);
+ const lab=`<label for="${k}">${l}${help?`<small>${help}</small>`:''}</label>`;
+ if(u==='select')return `<div class="row">${lab}<select id="${k}" class="selbox">${Object.entries(MUTATION).map(([id,m])=>`<option value="${id}">${m.label}</option>`).join('')}</select></div>`;
+ return `<div class="row" id="row-${k}">${lab}<div class="inp${lk?' lock':''}"><input id="${k}" name="${k}" inputmode="decimal"${lk?' readonly tabindex="-1" aria-readonly="true"':''}><span>${u}</span></div></div>`+(k==='price'?'<div class="ve" id="veHint" aria-live="polite"></div>':'');
+}
+$('fields').innerHTML=SECTIONS.map((s,si)=>`<fieldset><legend><span class="n">${si+1}</span>${s.t}</legend>${s.note?`<p class="fs-note">${s.note}</p>`:''}${s.items.map(it=>fieldRow(s,it)).join('')}</fieldset>`).join('');
+const ADV=[['ltv','RPV max (%)'],['amort','Amortissement (ans)'],['dcr','RCD minimum'],['discount','Escompte prime (%)']];
+$('advtable').innerHTML=`<thead><tr><th>Programme</th>${ADV.map(a=>`<th>${a[1]}</th>`).join('')}</tr></thead><tbody>${scen.map(s=>`<tr><td>${s.name}</td>${ADV.map(([k])=>`<td>${k==='discount'&&!s.cmhc?'—':`<span class="advv">${String(s[k]).replace('.',',')}</span>`}</td>`).join('')}</tr>`).join('')}</tbody>`;
+$('chips').innerHTML=scen.map(s=>`<button type="button" class="chip" data-id="${s.id}" aria-pressed="${s.id===sel}">${s.short}</button>`).join('');
+
+function fmtField(k,v){if(v===''||v===null||v===undefined)return '';const n=parse(v);return MONEY_KEYS.has(k)?Math.round(n).toLocaleString('fr-CA'):String(n).replace('.',',')}
+function applyNormes(){for(const k in NORMES)$(k).value=fmtField(k,NORMES[k])}
+function muniRow(){$('row-muniRate').hidden=$('muni').value!=='maj'}
+
+// Rôle des loyers
+function drawRR(focusLast){
+ $('rrBody').innerHTML=units.map((u,i)=>`<tr><td>${i+1}</td><td><div class="inp"><input data-u="${i}" inputmode="decimal" aria-label="Loyer du logement ${i+1}" value="${u.r?Math.round(u.r).toLocaleString('fr-CA'):''}"><span>$</span></div></td><td><input type="checkbox" data-x="${i}" aria-label="Logement ${i+1} vacant"${u.x?' checked':''}></td><td><button type="button" class="rr-del" data-del="${i}" aria-label="Retirer le logement ${i+1}">×</button></td></tr>`).join('');
+ rrTotals();
+ if(focusLast){const ins=$('rrBody').querySelectorAll('input[data-u]');if(ins.length)ins[ins.length-1].focus()}
+}
+function rrTotals(){const t=units.reduce((a,u)=>a+u.r,0),v=units.filter(u=>u.x).length;$('rrTot').textContent=money(t);$('rrCnt').textContent=`${units.length} logement${units.length>1?'s':''}${v?` · ${v} vacant${v>1?'s':''}`:''}`}
+$('rrBody').addEventListener('input',e=>{const i=e.target.dataset.u;if(i!==undefined){units[+i].r=parse(e.target.value);rrTotals()}});
+$('rrBody').addEventListener('change',e=>{const i=e.target.dataset.x;if(i!==undefined){units[+i].x=e.target.checked?1:0;rrTotals();undo=null;calc()}});
+$('rrBody').addEventListener('focusout',e=>{const i=e.target.dataset.u;if(i!==undefined&&e.target.value!=='')e.target.value=Math.round(units[+i].r).toLocaleString('fr-CA')});
+$('rrBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;units.splice(+b.dataset.del,1);drawRR();undo=null;calc()});
+$('rrAdd').addEventListener('click',()=>{units.push({r:0,x:0});drawRR(true);calc()});
+$('rrFill').addEventListener('click',()=>{const n=Math.min(500,Math.round(parse($('rrN').value))),r=parse($('rrR').value);if(n<1){toast('Entrez le nombre de logements');$('rrN').focus();return}for(let i=0;i<n;i++)units.push({r,x:0});$('rrN').value='';$('rrR').value='';drawRR();undo=null;calc();toast(`${n} logement${n>1?'s':''} ajouté${n>1?'s':''}`)});
+
+function getState(){const v={};for(const k of NUM_KEYS)v[k]=$(k).value;return {addr:$('addr').value,muni:$('muni').value,sel,units:units.map(u=>({r:u.r,x:u.x?1:0})),v}}
+function setState(st){
+ $('addr').value=st.addr||'';$('muni').value=MUTATION[st.muni]?st.muni:'base';
+ for(const k of NUM_KEYS)$(k).value=fmtField(k,st.v?.[k]??DEFAULTS[k]);
+ applyNormes();
+ units=Array.isArray(st.units)?st.units.map(u=>({r:parse(u.r),x:u.x?1:0})):[];
+ sel=scen.some(s=>s.id===st.sel)?st.sel:'s100';
+ drawRR();muniRow();
+}
+function read(){
+ const o={};for(const k of NUM_KEYS)o[k]=parse($(k).value);Object.assign(o,NORMES);
+ o.units=units.length;o.rRes=units.reduce((a,u)=>a+u.r,0);o.vacantUnits=units.filter(u=>u.x).length;
+ o.muni=$('muni').value;o.addr=$('addr').value.trim();return o;
+}
+
+// Dossiers enregistrés (navigateur)
+const DKEY='gf-schl-dossiers-v1',CKEY='gf-schl-courant-v3';
+function deals(){try{return JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){return {}}}
+function putDeals(d){try{localStorage.setItem(DKEY,JSON.stringify(d));return true}catch(e){return false}}
+function drawDeals(cur){const names=Object.keys(deals()).sort((a,b)=>a.localeCompare(b,'fr'));$('deals').innerHTML=`<option value="">${names.length?'Choisir un dossier…':'Aucun dossier enregistré'}</option>`+names.map(n=>`<option value="${esc(n)}"${n===cur?' selected':''}>${esc(n)}</option>`).join('')}
+$('dSave').addEventListener('click',()=>{const name=$('addr').value.trim()||('Dossier du '+new Date().toLocaleDateString('fr-CA'));if(!$('addr').value.trim())$('addr').value=name;const d=deals();d[name]=getState();toast(putDeals(d)?'Dossier enregistré : '+name:'Enregistrement impossible dans ce navigateur');drawDeals(name)});
+$('deals').addEventListener('change',e=>{const d=deals()[e.target.value];if(!d)return;setState(d);undo=null;calc();toast('Dossier ouvert')});
+$('dNew').addEventListener('click',()=>{setState(BLANK);undo=null;drawDeals('');calc();$('addr').focus()});
+let delArm=null;
+$('dDel').addEventListener('click',e=>{const name=$('deals').value;if(!name){toast('Choisissez d\'abord un dossier enregistré');return}
+ if(delArm!==name){delArm=name;e.target.textContent='Confirmer la suppression';setTimeout(()=>{delArm=null;e.target.textContent='Supprimer'},4000);return}
+ const d=deals();delete d[name];putDeals(d);delArm=null;e.target.textContent='Supprimer';drawDeals('');toast('Dossier supprimé : '+name)});
+
+// Calcul et affichage
+function calc(){
+ const v=read();
+ const mutation=v.price>0?mutationTax(v.price,v.muni,v.muniRate):0;
+ const acqFees=v.fNot+v.fApp+v.fInsp+v.fEnv+v.fOther;
+ const P=computeProperty({price:v.price,lendValue:v.lendValue,units:v.units,revenues:[v.rRes,v.rPark,v.rStor,v.rLaund,v.rOther].map(x=>x*12),vacancy:v.vacancy,expenses:[v.eTaxM,v.eTaxS,v.eIns,v.eElec,v.eHeat,v.eSnow,v.eJan,v.eOther],mgmtPct:v.mgmtPct,maintPerUnit:v.maintPerUnit,cmhcOtherPct:v.cmhcOtherPct,noiOverride:v.noiOverride,feePerUnit:v.feePerUnit,surcharge:v.surcharge,appr:v.appr,tvqPrime:v.tvqPrime,mutation,acqFees,energyFee:v.fEnergy});
+ const ready=v.price>0&&P.noi>0;
+ const R=scen.map(s=>({s,r:ready?computeScenario(P,{...s,rate:v.rateC}):null}));
+ last={v,P,R,ready};
+ drawSummary(P);drawVe();drawVerdict();drawCash();drawLevers();drawTable();
+ $('rptAddr').textContent=(v.addr||'Adresse non précisée')+(v.units?` · ${v.units} logements`:'')+(v.price?` · prix ${money(v.price)}`:'');
+ $('rptDate').textContent='Préparé le '+new Date().toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'})+' · Giovanni Fares · 514-546-4242';
+ try{localStorage.setItem(CKEY,JSON.stringify(getState()))}catch(e){}
+}
+function drawVe(){
+ const box=$('veHint');const {R,ready,v}=last;
+ if(!ready){box.innerHTML='';return}
+ const {s,r}=R.find(x=>x.s.id===sel);const ve=r.econValue,d=v.price-ve,target=Math.floor(ve/1000)*1000;
+ const lvNote=v.lendValue>0&&v.lendValue<ve?` La valeur de prêt (${money(v.lendValue)}) reste plus basse : elle limite aussi le prêt.`:'';
+ let msg;
+ if(Math.abs(d)<500)msg=`Votre prix est égal à la valeur économique : financement maximal du programme (${pct(s.ltv,0)}).`;
+ else if(d>0)msg=`<span class="up">Votre prix est ${money(d)} au-dessus.</span> Les revenus limitent le financement à ${pct(r.financingPct,1)} au lieu de ${pct(s.ltv,0)}.`;
+ else msg=`<span class="dn">Votre prix est ${money(-d)} en dessous.</span> Les revenus permettent le financement maximal du programme (${pct(s.ltv,0)}).`;
+ box.innerHTML=`<div>Valeur économique, ${s.name} : <b>${money(ve)}</b><br>${msg}${lvNote}</div>${d>500?`<button type="button" id="veUse" data-p="${target}">Utiliser ${money(target)}</button>`:''}`;
+}
+$('form').addEventListener('click',e=>{if(e.target.id!=='veUse')return;undo=getState();$('price').value=fmtField('price',+e.target.dataset.p);calc();toast('Prix remplacé par la valeur économique · « Annuler le changement » à droite')});
+function drawSummary(P){
+ const items=[['Revenus bruts',money(P.gross)],['Revenus bruts effectifs',money(P.egi)],['Dépenses ('+pct(P.expRatio,1)+')',money(P.totalExp)],['Revenu net',money(P.noi)],['Multiplicateur du revenu brut',P.grm?num(P.grm):'—'],['Multiplicateur du revenu net',P.nrm?num(P.nrm):'—'],["Taux global d'actualisation",P.price&&P.noi?pct(P.cap):'—'],['Coût par logement',P.units?money(P.perUnit):'—']];
+ $('summary').innerHTML=items.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+const LIMIT={RCD:'les revenus (RCD)',RPV:'le ratio prêt-valeur',VP:'la valeur de prêt SCHL'};
+function drawVerdict(){
+ for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c.dataset.id===sel);
+ const {R,ready}=last;const it=R.find(x=>x.s.id===sel);const s=it.s,r=it.r;
+ $('vName').textContent=s.name+' · prêt de base (avant prime)';
+ if(!ready){$('vLoan').textContent='—';$('vPct').textContent="Entrez au moins le prix et les loyers pour voir le résultat.";$('vBar').style.width='0';['vDown','vPay','vCash'].forEach(i=>$(i).textContent='—');$('vFlag').className='flag';$('vFlag').innerHTML='';return}
+ $('vLoan').textContent=money(r.loan);
+ $('vPct').textContent=pct(r.financingPct,1)+' du prix · limité par '+LIMIT[r.binding];
+ $('vBar').style.width=Math.min(100,r.financingPct)+'%';
+ $('vDown').textContent=money(r.down);$('vPay').textContent=money(r.monthly);$('vCash').textContent=money(r.cash);
+ const f=$('vFlag');
+ if(r.reaches95){f.className='flag ok';f.innerHTML=`<strong>Oui, achat possible à 95 %.</strong>Argent requis à l'achat : ${money(r.cashNeeded)}, frais compris (détail ci-dessous).`}
+ else if(!r.canReach95){const best=R.find(x=>x.r.reaches95);f.className='flag no';f.innerHTML=`<strong>Ce programme plafonne à ${pct(s.ltv,0)}.</strong>${best?`Avec ${best.s.name}, l'achat se fait à 95 % (argent requis : ${money(best.r.cashNeeded)}).`:'Pour viser 95 %, il faut MLI Select 70 ou 100 points. Voyez ci-dessous ce qui pourrait être changé.'}`}
+ else if(r.binding==='VP'||r.lendVal<last.v.price){const inc=r.loanDCR<0.95*last.v.price;f.className='flag no';f.innerHTML=`<strong>Pas à 95 % : la valeur de prêt est sous le prix.</strong>Le prêt se calcule sur ${money(r.lendVal)}, pas sur ${money(last.v.price)}.${inc?` Les revenus ne suffisent pas non plus (il manque ${money(r.noiFor95-r.noi)} de revenu net par année).`:''} Voyez ci-dessous ce qui pourrait être changé.`}
+ else{const gap=r.noiFor95-r.noi;f.className='flag no';f.innerHTML=`<strong>Pas à 95 % : les revenus limitent le prêt à ${pct(r.financingPct,1)}.</strong>Il manque ${money(gap)} de revenu net par année. Voyez ci-dessous ce qui pourrait être changé.`}
+}
+function drawCash(){
+ const box=$('cashBox');const {R,ready,v}=last;
+ if(!ready){box.hidden=true;return}
+ const {s,r}=R.find(x=>x.s.id===sel);box.hidden=false;
+ const L=[["Mise de fonds",r.down,`${pct(100-r.financingPct,1)} du prix`]];
+ if(s.cmhc)L.push([`Taxe de ${pct(v.tvqPrime,0)} sur la prime SCHL`,r.qst,`Sur ${money(r.premium)} de prime; payable comptant, ne peut pas être financée`]);
+ L.push(['Droits de mutation (taxe de bienvenue)',last.P.mutation,MUTATION[v.muni].label+', barème 2026, calculés sur le prix'],['Notaire',v.fNot],['Évaluation agréée',v.fApp],['Inspection',v.fInsp],['Environnement phase 1',v.fEnv]);
+ if(s.mli&&v.fEnergy)L.push(['Étude d\'efficacité énergétique',v.fEnergy,'Requise pour les points MLI Select']);
+ if(v.fOther)L.push(['Autres frais',v.fOther]);
+ box.innerHTML=`<h3>Argent requis à l'achat</h3><p class="lv-sub">${s.name}. La prime SCHL et les droits SCHL (${money(r.fees)}) sont ajoutés au prêt.</p>`+
+  L.map(([a,b,c])=>`<div class="cash-l"><span>${a}${c?`<small>${c}</small>`:''}</span><span>${money(b)}</span></div>`).join('')+
+  `<div class="cash-l tot"><span>Total</span><span>${money(r.cashNeeded)}</span></div>`;
+}
+
+// Leviers pour atteindre 95 %
+function lev95(v,P,s){
+ const rate=v.rateC, rateKey='rateC';
+ const Lf=(noi,rt,sc=s)=>pvFromPayment(noi/sc.dcr/12,rt,sc.amort);
+ const lvCap=v.lendValue>0?v.lendValue:Infinity, noi=P.noi, need=0.95*v.price;
+ const L0=Lf(noi,rate);
+ const incomeOK=L0>=need-1, lvOK=lvCap>=v.price-1;
+ const o={s,rate,rateKey,reached:incomeOK&&lvOK,maxPrice:Math.floor(Math.min(L0/0.95,lvCap)/1000)*1000};
+ if(o.reached)return o;
+ o.priceCut=v.price-o.maxPrice;o.lvShort=!lvOK;o.incomeShort=!incomeOK;
+ if(o.lvShort)return o;
+ o.noiNeed=s.dcr*payment(need,rate,s.amort)*12;o.gap=o.noiNeed-noi;
+ o.override=v.noiOverride>0;o.vacN=v.vacantUnits;
+ const k=(1-v.vacancy/100)*(1-(v.mgmtPct+v.cmhcOtherPct)/100);
+ if(!o.override&&v.units>0&&k>0){
+  o.rentUnit=Math.ceil(o.gap/12/k/v.units);o.rentPct=v.rRes?o.rentUnit*v.units/v.rRes*100:0;
+  const half=Math.ceil(o.rentUnit/2),noi2=noi+half*v.units*12*k;
+  o.combo={rent:half,price:Math.floor(Math.min(Lf(noi2,rate)/0.95,lvCap)/1000)*1000};
+ }
+ if(!o.override)o.expCut=o.gap<=P.actual?Math.ceil(o.gap):null;
+ if(Lf(noi,0.01)>=need){let lo=0.01,hi=rate;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Lf(noi,m)>=need)lo=m;else hi=m}o.rateMax=Math.floor(lo*100)/100}
+ const s100=scen.find(x=>x.id==='s100');
+ if(s.id!=='s100'&&Lf(noi,rate,s100)>=need-1)o.to100=true;
+ return o;
+}
+function leverTarget(){const cur=scen.find(x=>x.id===sel);if(cur.ltv>=95)return {s:cur,alt:false};return {s:scen.find(x=>x.id==='s100'),alt:true}}
+function drawLevers(){
+ const box=$('levers');const {ready,v,P}=last;last.lev=null;
+ if(!ready){box.hidden=true;return}
+ const t=leverTarget();const L=lev95(v,P,t.s);last.lev=L;box.hidden=false;
+ const items=[];
+ if(L.reached){
+  items.push(['Prix maximal à 95 %',`Vous pouvez payer jusqu'à ${money(L.maxPrice)}${L.maxPrice>v.price?` (${money(L.maxPrice-v.price)} de plus que le prix entré)`:''} et rester financé à 95 %.`]);
+ }else{
+  items.push([`Prix d'au plus ${money(L.maxPrice)}`,`Baisse de ${money(L.priceCut)} (−${pct(L.priceCut/v.price*100,1)}) à négocier avec le vendeur.`,'price']);
+  if(L.lvShort)items.push([`Valeur de prêt : ${money(v.lendValue)}, sous le prix`,`La SCHL prête sur la plus basse des deux. Seuls une évaluation d'au moins ${money(v.price)} ou une baisse du prix règlent ça${L.incomeShort?', et les revenus doivent aussi suivre':''}.`]);
+  if(L.rentUnit)items.push([`Loyers : +${money(L.rentUnit)} par logement par mois`,`+${pct(L.rentPct,1)} des loyers actuels, ou l'équivalent en stationnement, rangement ou buanderie. ${L.vacN?`Commencez par ${L.vacN>1?`les ${L.vacN} logements vacants`:'le logement vacant'} au loyer du marché. `:''}Les hausses des locataires en place sont encadrées par le TAL, et la SCHL retient les baux signés. Avec des engagements d'abordabilité MLI Select, les loyers restent plafonnés.`,'rent']);
+  if(L.override)items.push([`Revenu net : +${money(L.gap)} par année`,`Il faudrait ${money(L.noiNeed)} de revenu net. Le revenu net est entré à la main, donc les loyers et dépenses ne changent rien ici.`]);
+  if(L.expCut)items.push([`Dépenses réelles : −${money(L.expCut)} par année`,`−${pct(L.gap/P.actual*100,0)} des dépenses entrées : contestation de l'évaluation municipale, nouvelle soumission d'assurance, électricité ou chauffage aux frais des locataires. Le prêteur retient les montants documentés.`]);
+  else if(L.expCut===null&&P.actual>0)items.push(['Couper les dépenses ne suffit pas',`Il manque ${money(L.gap)} de revenu net par année, plus que toutes les dépenses réelles entrées (${money(P.actual)}).`]);
+  if(L.rateMax)items.push([`Taux d'au plus ${pct(L.rateMax)}`,`Au lieu de ${pct(L.rate)}. Confirmez avec le courtier le taux utilisé pour qualifier le RCD : certains prêteurs appliquent un taux plancher, même après un rachat de taux.`,'rate']);
+  if(L.to100)items.push(['Obtenir 100 points MLI Select','Avec 50 ans d\'amortissement, le versement baisse assez pour atteindre 95 % sans rien changer d\'autre.','p100']);
+  if(L.combo)items.push([`Combinaison : prix ${money(L.combo.price)} et +${money(L.combo.rent)} par logement par mois`,`Une partie par le prix (−${money(v.price-L.combo.price)}), une partie par les loyers.`,'combo']);
+ }
+ box.innerHTML=`<h3>${L.reached?'Marge de négociation':'Pour atteindre 95 %'}</h3><p class="lv-sub">${t.alt?`Calculé avec ${t.s.name}, le programme qui permet 95 %. `:''}${L.reached?'':(L.lvShort?'':'Chaque option suffit à elle seule. ')+'« Essayer » change les champs pour voir le résultat.'}</p>`+
+  items.map(([a,b,k])=>`<div class="lv"><div><b>${a}</b><span>${b}</span></div>${k?`<button type="button" data-apply="${k}">Essayer</button>`:''}</div>`).join('')+
+  `<div class="lv-fixed"><b>Ne peut pas être changé</b><span>Normes SCHL : gestion ${pct(NORMES.mgmtPct)} et autres coûts ${pct(NORMES.cmhcOtherPct,0)} des revenus bruts effectifs, entretien ${money(NORMES.maintPerUnit)} par logement · RCD minimum ${num(t.s.dcr)} · RPV maximal ${pct(t.s.ltv,0)} · amortissement maximal ${t.s.amort} ans · valeur de prêt fixée par l'évaluation, pas par le prix.</span></div>`+
+  (undo?`<button type="button" class="lv-undo" id="lvUndo">Annuler le changement</button>`:'');
+}
+$('levers').addEventListener('click',e=>{
+ if(e.target.id==='lvUndo'){setState(undo);undo=null;calc();toast('Changement annulé');return}
+ const b=e.target.closest('[data-apply]');if(!b||!last.lev)return;
+ const L=last.lev,k=b.dataset.apply;undo=getState();
+ const setF=(f,val)=>{$(f).value=fmtField(f,val)};
+ const bump=n=>{units.forEach(u=>u.r+=n);drawRR()};
+ if(k==='price')setF('price',L.maxPrice);
+ if(k==='rent')bump(L.rentUnit);
+ if(k==='rate')setF(L.rateKey,L.rateMax);
+ if(k==='p100')sel='s100';
+ if(k==='combo'){bump(L.combo.rent);setF('price',L.combo.price)}
+ if(k!=='p100')sel=L.s.id;
+ calc();toast('Changement appliqué : vérifiez le résultat');
+});
+
+const ROWS=[
+ ['Valeur économique',r=>money(r.econValue)],
+ ['Prêt max selon le RPV',r=>money(r.loanLTV),'extra'],
+ ['Prêt max selon le RCD',r=>money(r.loanDCR),'extra'],
+ ['Prêt retenu (avant prime)',r=>money(r.loan),'hl'],
+ ['Facteur limitant',r=>({RCD:'Revenus (RCD)',RPV:'RPV',VP:'Valeur de prêt'})[r.binding],'extra'],
+ ['% de financement',r=>pct(r.financingPct,1)],
+ ['Financement à 95 %',(r,s)=>r.reaches95?'<span class="good">Oui</span>':(s.ltv<95?'<span class="bad">Non (max '+s.ltv+' %)</span>':'<span class="bad">Non</span>')],
+ ['Mise de fonds',r=>money(r.down),'hl'],
+ ['Droits SCHL',r=>money(r.fees),'extra'],
+ ['Prime SCHL (%)',(r,s)=>s.cmhc?pct(r.prem.net):'—','extra'],
+ ['Prime SCHL ($)',r=>money(r.premium)],
+ ['Taxe sur la prime (comptant)',r=>money(r.qst),'extra'],
+ ['Montant total du prêt',r=>money(r.total),'hl'],
+ ["Argent requis à l'achat",r=>money(r.cashNeeded),'hl'],
+ ['Amortissement',(r,s)=>s.amort+' ans'],
+ ['Taux',()=>pct(last.v.rateC),'extra'],
+ ['RCD minimum',(r,s)=>num(s.dcr),'extra'],
+ ['Revenu net utilisé',r=>money(r.noi),'extra'],
+ ['Versement mensuel',r=>money(r.monthly),'hl'],
+ ['Paiement hypothécaire annuel',r=>money(r.annual),'extra'],
+ ['Liquidité après hypothèque',r=>`<span class="${r.cash<0?'bad':''}">${money(r.cash)}</span>`],
+ ['Capital remboursé (an 1)',r=>money(r.principal1),'extra'],
+ ["Rendement sur l'argent investi",r=>pct(r.coc,1)],
+ ['Rendement + capitalisation',r=>pct(r.cocCap,1),'extra'],
+ ['Rendement total avec plus-value',r=>pct(r.totalRet,1)],
+ ['Revenu net ÷ mise de fonds',r=>pct(r.noiOnDown,0),'extra'],
+ ["Taux global d'actualisation (valeur économique)",r=>pct(r.capOnEcon),'extra'],
+ ['Valeur économique par logement',r=>last.v.units?money(r.valuePerUnit):'—','extra']
+];
+function drawTable(){
+ const {R,ready}=last;
+ const head=`<thead><tr><th>${ready?'':'Entrez les données'}</th>${R.map(x=>`<th class="${x.s.id===sel?'sel':''}">${x.s.name.replace('MLI Select ','MLI Select<br>')}</th>`).join('')}</tr></thead>`;
+ const body=ROWS.map(([l,f,c])=>`<tr class="${c||''}"><td>${l}</td>${R.map(x=>`<td class="${x.s.id===sel?'sel':''}">${ready?f(x.r,x.s):'—'}</td>`).join('')}</tr>`).join('');
+ $('cmp').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+function summaryText(){
+ const {R,ready,v,P}=last;if(!ready)return '';
+ const lines=[`Analyse SCHL – ${v.addr?v.addr+' – ':''}${v.units||'?'} logements, prix ${money(v.price)}`,`Revenu net : ${money(P.noi)} (MRB ${num(P.grm)}, TGA ${pct(P.cap)})`,''];
+ for(const {s,r} of R){lines.push(`• ${s.name} : prêt ${money(r.loan)} (${pct(r.financingPct,1)}), mise de fonds ${money(r.down)}, argent requis ${money(r.cashNeeded)}, ${money(r.monthly)}/mois, liquidité ${money(r.cash)}/an${r.reaches95?' – 95 % OK':''}`)}
+ const L=last.lev;
+ if(L&&!L.reached){lines.push('',`Pour atteindre 95 % (${L.s.name}), une de ces options :`,`• Prix d'au plus ${money(L.maxPrice)} (−${money(L.priceCut)})`);
+  if(L.rentUnit)lines.push(`• Loyers +${money(L.rentUnit)} par logement par mois`);
+  if(L.expCut)lines.push(`• Dépenses réelles −${money(L.expCut)} par année`);
+  if(L.rateMax)lines.push(`• Taux d'au plus ${pct(L.rateMax)}`);
+  if(L.to100)lines.push('• Obtenir 100 points MLI Select');
+  if(L.combo)lines.push(`• Prix ${money(L.combo.price)} et loyers +${money(L.combo.rent)} par logement par mois`);}
+ lines.push('','Estimation seulement, à confirmer avec un courtier hypothécaire.','Giovanni Fares, président · Les Investissements Giovanni Fares Inc. · 514-546-4242 · giofares@hotmail.com');
+ return lines.join('\n');
+}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400)}
+
+$('form').addEventListener('input',e=>{if(e.target.id==='rrN'||e.target.id==='rrR')return;undo=null;calc()});
+$('form').addEventListener('change',e=>{if(e.target.id==='muni'){muniRow();calc()}});
+$('form').addEventListener('focusout',e=>{const t=e.target;if(t.id&&NUM_KEYS.includes(t.id)&&t.value!=='')t.value=fmtField(t.id,t.value)});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel=b.dataset.id;drawVe();drawVerdict();drawCash();drawLevers();drawTable();try{localStorage.setItem(CKEY,JSON.stringify(getState()))}catch(e){}});
+$('example').addEventListener('click',()=>{setState(EXAMPLE);undo=null;drawDeals('');calc();toast('Exemple chargé : 8 logements fictifs')});
+$('clear').addEventListener('click',()=>{setState(BLANK);undo=null;drawDeals('');calc()});
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+$('copy').addEventListener('click',async()=>{const t=summaryText();if(!t){toast("Entrez d'abord les données");return}try{await navigator.clipboard.writeText(t);toast('Résumé copié')}catch(e){toast(fallbackCopy(t)?'Résumé copié':'Copie impossible dans ce navigateur')}});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){toast('Impression impossible ici : ouvrez le fichier dans Chrome')}});
+$('more').addEventListener('click',e=>{const on=$('cmp').classList.toggle('all');e.target.textContent=on?'Afficher moins de détails':'Afficher tous les détails';e.target.setAttribute('aria-expanded',on)});
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(e){}
+setState(saved&&saved.v?saved:EXAMPLE);
+drawDeals('');
+calc();
+}
+</script>
+</body>
+</html>
