@@ -251,6 +251,7 @@ footer a{color:#fff}
     <li><b>Valeur de prêt :</b> le RPV s'applique à la plus basse entre le prix et la valeur de prêt établie par l'évaluation ou la SCHL. Le financement à 95 % est mesuré sur le prix d'achat.</li>
     <li><b>Valeur économique :</b> prêt de base maximal selon le RCD ÷ RPV maximal du programme.</li>
     <li><b>Prime SCHL :</b> taux de base selon le RPV (2,60 % jusqu'à 65 %, 2,85 % à 70 %, 3,35 % à 75 %, 4,35 % à 80 %, 5,35 % à 85 %, 5,90 % à 90 %, 6,15 % au-delà), plus 0,25 % par tranche de 5 ans d'amortissement au-delà de 25 ans, moins l'escompte MLI Select (10 % à 50 points, 20 % à 70 points, 30 % à 100 points). Au Québec, une taxe de 9 % sur la prime est payable comptant chez le notaire.</li>
+    <li><b>Commission du courtier :</b> le pourcentage entré (habituellement 0,5 % ou 1 %) est appliqué au montant total du prêt, prime SCHL comprise, plus les taxes entrées. Elle est payée comptant et ajoutée à l'argent requis à l'achat.</li>
     <li><b>Droits de mutation :</b> barème 2026 (0,5 % jusqu'à 62 900 $, 1 % jusqu'à 315 000 $, 1,5 % au-delà), avec les tranches supérieures de Montréal (jusqu'à 4 %) ou le taux de 3 % au-delà de 500 000 $ de Laval, Saint-Jérôme, Mirabel, Saint-Eustache et Sainte-Thérèse. Taux à confirmer avec le notaire. Calculés sur le prix; la base réelle est la plus élevée entre le prix et l'évaluation municipale ajustée.</li>
     <li><b>MLI Select, immeubles existants :</b> 50 points = jusqu'à 85 % et 40 ans; 70 points = jusqu'à 95 % et 45 ans; 100 points = jusqu'à 95 % et 50 ans. Les points viennent d'engagements d'abordabilité (loyers à 30 % ou moins du revenu médian des locataires), d'efficacité énergétique ou d'accessibilité.</li>
     <li><b>Versements :</b> intérêts composés semestriellement, comme pour les prêts hypothécaires canadiens.</li>
@@ -343,13 +344,15 @@ function computeScenario(p, s) {
   const cash = noi - annual;
   const down = p.price - loan;
   const qst = premium * p.tvqPrime / 100;
-  const cashNeeded = down + qst + p.mutation + p.acqFees + (s.mli ? p.energyFee : 0);
+  const brokerFee = total * (p.brokerPct || 0) / 100;
+  const brokerTax = brokerFee * (p.brokerTax || 0) / 100;
+  const cashNeeded = down + qst + p.mutation + p.acqFees + (s.mli ? p.energyFee : 0) + brokerFee + brokerTax;
   const principal1 = total - balanceAfter(total, s.rate, s.amort, 12);
   const appreciation = p.price * p.appr / 100;
   const need95Loan = 0.95 * p.price;
   return {
     noi, lendVal, loanLTV, loanDCR, loan, binding, econValue, ltvPct, financingPct: p.price ? loan / p.price * 100 : 0,
-    prem, premium, fees, total, monthly, annual, cash, down, qst, cashNeeded,
+    prem, premium, fees, total, monthly, annual, cash, down, qst, brokerFee, brokerTax, cashNeeded,
     dcrReal: annual ? noi / annual : 0,
     principal1, coc: cashNeeded > 0 ? cash / cashNeeded * 100 : 0,
     cocCap: cashNeeded > 0 ? (cash + principal1) / cashNeeded * 100 : 0,
@@ -380,7 +383,7 @@ function computeProperty(i) {
     grm: gross ? i.price / gross : 0, nrm: noi ? i.price / noi : 0, cap: i.price ? noi / i.price * 100 : 0,
     perUnit: i.units ? i.price / i.units : 0,
     price: i.price, lendValue: i.lendValue, units: i.units, feePerUnit: i.feePerUnit, surcharge: i.surcharge, appr: i.appr,
-    tvqPrime: i.tvqPrime, mutation: i.mutation, acqFees: i.acqFees, energyFee: i.energyFee
+    tvqPrime: i.tvqPrime, mutation: i.mutation, acqFees: i.acqFees, energyFee: i.energyFee, brokerPct: i.brokerPct, brokerTax: i.brokerTax
   };
 }
 
@@ -398,9 +401,9 @@ const SECTIONS=[
  {t:'Dépenses par année',note:'Montants réels de l\'année. Laissez vide ce qui est payé par les locataires.',items:[['eTaxM','Taxes municipales','$'],['eTaxS','Taxes scolaires','$'],['eIns','Assurances','$'],['eElec','Électricité','$'],['eHeat','Chauffage','$'],['eSnow','Déneigement','$'],['eJan','Conciergerie','$'],['eOther','Autres (internet, gazon, ascenseur…)','$']]},
  {t:'Normes SCHL (fixes)',lock:1,note:'La SCHL remplace la gestion et l\'entretien réels par ces montants standards. Ils ne peuvent pas être modifiés.',items:[['mgmtPct','Gestion (% des revenus bruts effectifs)','%'],['maintPerUnit','Entretien par logement','$'],['cmhcOtherPct','Autres coûts SCHL (% des revenus bruts effectifs)','%']]},
  {t:'Financement',items:[['rateC','Taux SCHL, terme 5 ans','%'],['appr','Plus-value annuelle prévue','%'],['noiOverride','Revenu net connu (optionnel, remplace le calcul)','$']]},
- {t:"Frais d'achat (estimations)",note:'Vos coûts habituels pour un multilogement. Remplacez-les par vos soumissions.',items:[['fNot','Notaire','$'],['fApp','Évaluation agréée (exigée par le prêteur)','$'],['fInsp','Inspection','$'],['fEnv','Évaluation environnementale phase 1','$'],['fEnergy','Étude d\'efficacité énergétique','$','MLI Select seulement.'],['fOther','Autres frais (avocat, courtage, ajustements)','$']]}
+ {t:"Frais d'achat (estimations)",note:'Vos coûts habituels pour un multilogement. Remplacez-les par vos soumissions.',items:[['fNot','Notaire','$'],['fApp','Évaluation agréée (exigée par le prêteur)','$'],['fInsp','Inspection','$'],['fEnv','Évaluation environnementale phase 1','$'],['fEnergy','Étude d\'efficacité énergétique','$','MLI Select seulement.'],['fBroker','Commission du courtier hypothécaire','%','Habituellement 0,5 % ou 1 % du montant total du prêt. Mettez 0 s\'il n\'y en a pas.'],['fBrokerTax','Taxes sur la commission','%','TPS 5 % + TVQ 9,975 %. Mettez 0 si la facture du courtier n\'a pas de taxes.'],['fOther','Autres frais (avocat, ajustements)','$']]}
 ];
-const DEFAULTS={price:'',lendValue:'',muniRate:3,rPark:'',rStor:'',rLaund:'',rOther:'',eTaxM:'',eTaxS:'',eIns:'',eElec:'',eHeat:'',eSnow:'',eJan:'',eOther:'',rateC:4.30,appr:2,noiOverride:'',fNot:2500,fApp:3500,fInsp:2000,fEnv:2400,fEnergy:3500,fOther:0,...NORMES};
+const DEFAULTS={price:'',lendValue:'',muniRate:3,rPark:'',rStor:'',rLaund:'',rOther:'',eTaxM:'',eTaxS:'',eIns:'',eElec:'',eHeat:'',eSnow:'',eJan:'',eOther:'',rateC:4.30,appr:2,noiOverride:'',fNot:2500,fApp:3500,fInsp:2000,fEnv:2400,fEnergy:3500,fBroker:1,fBrokerTax:14.975,fOther:0,...NORMES};
 const MONEY_KEYS=new Set(SECTIONS.flatMap(s=>s.items.filter(i=>i[2]==='$').map(i=>i[0])).concat(['feePerUnit']));
 const NUM_KEYS=Object.keys(DEFAULTS);
 const EX_RENTS=[1250,1195,1180,1210,1175,1190,1168,1170];
@@ -471,7 +474,7 @@ function calc(){
  const v=read();
  const mutation=v.price>0?mutationTax(v.price,v.muni,v.muniRate):0;
  const acqFees=v.fNot+v.fApp+v.fInsp+v.fEnv+v.fOther;
- const P=computeProperty({price:v.price,lendValue:v.lendValue,units:v.units,revenues:[v.rRes,v.rPark,v.rStor,v.rLaund,v.rOther].map(x=>x*12),vacancy:v.vacancy,expenses:[v.eTaxM,v.eTaxS,v.eIns,v.eElec,v.eHeat,v.eSnow,v.eJan,v.eOther],mgmtPct:v.mgmtPct,maintPerUnit:v.maintPerUnit,cmhcOtherPct:v.cmhcOtherPct,noiOverride:v.noiOverride,feePerUnit:v.feePerUnit,surcharge:v.surcharge,appr:v.appr,tvqPrime:v.tvqPrime,mutation,acqFees,energyFee:v.fEnergy});
+ const P=computeProperty({price:v.price,lendValue:v.lendValue,units:v.units,revenues:[v.rRes,v.rPark,v.rStor,v.rLaund,v.rOther].map(x=>x*12),vacancy:v.vacancy,expenses:[v.eTaxM,v.eTaxS,v.eIns,v.eElec,v.eHeat,v.eSnow,v.eJan,v.eOther],mgmtPct:v.mgmtPct,maintPerUnit:v.maintPerUnit,cmhcOtherPct:v.cmhcOtherPct,noiOverride:v.noiOverride,feePerUnit:v.feePerUnit,surcharge:v.surcharge,appr:v.appr,tvqPrime:v.tvqPrime,mutation,acqFees,energyFee:v.fEnergy,brokerPct:v.fBroker,brokerTax:v.fBrokerTax});
  const ready=v.price>0&&P.noi>0;
  const R=scen.map(s=>({s,r:ready?computeScenario(P,{...s,rate:v.rateC}):null}));
  last={v,P,R,ready};
@@ -520,6 +523,8 @@ function drawCash(){
  if(s.cmhc)L.push([`Taxe de ${pct(v.tvqPrime,0)} sur la prime SCHL`,r.qst,`Sur ${money(r.premium)} de prime; payable comptant, ne peut pas être financée`]);
  L.push(['Droits de mutation (taxe de bienvenue)',last.P.mutation,MUTATION[v.muni].label+', barème 2026, calculés sur le prix'],['Notaire',v.fNot],['Évaluation agréée',v.fApp],['Inspection',v.fInsp],['Environnement phase 1',v.fEnv]);
  if(s.mli&&v.fEnergy)L.push(['Étude d\'efficacité énergétique',v.fEnergy,'Requise pour les points MLI Select']);
+ if(r.brokerFee)L.push([`Commission du courtier (${pct(v.fBroker,2)})`,r.brokerFee,`Sur ${money(r.total)} de prêt total`]);
+ if(r.brokerTax)L.push([`Taxes sur la commission (${pct(v.fBrokerTax,3)})`,r.brokerTax]);
  if(v.fOther)L.push(['Autres frais',v.fOther]);
  box.innerHTML=`<h3>Argent requis à l'achat</h3><p class="lv-sub">${s.name}. La prime SCHL et les droits SCHL (${money(r.fees)}) sont ajoutés au prêt.</p>`+
   L.map(([a,b,c])=>`<div class="cash-l"><span>${a}${c?`<small>${c}</small>`:''}</span><span>${money(b)}</span></div>`).join('')+
@@ -604,6 +609,7 @@ const ROWS=[
  ['Prime SCHL ($)',r=>money(r.premium)],
  ['Taxe sur la prime (comptant)',r=>money(r.qst),'extra'],
  ['Montant total du prêt',r=>money(r.total),'hl'],
+ ['Commission du courtier + taxes',r=>money(r.brokerFee+r.brokerTax),'extra'],
  ["Argent requis à l'achat",r=>money(r.cashNeeded),'hl'],
  ['Amortissement',(r,s)=>s.amort+' ans'],
  ['Taux',()=>pct(last.v.rateC),'extra'],
