@@ -45,6 +45,7 @@ legend .n{display:inline-grid;place-items:center;width:26px;height:26px;border-r
 .inp input,.selbox{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;text-align:right;padding:0 30px 0 10px}
 .selbox{text-align:left;padding:0 10px}
 .txt{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 10px}
+.normbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}.normbar .bad{color:var(--warn);font-weight:600}
 .inp.lock input{background:transparent;border-style:dashed;color:var(--mute);cursor:default}
 .inp span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
 input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -219,6 +220,7 @@ footer a{color:#fff}
     <div class="flag" id="vFlag"></div>
    </div>
    <div class="card" id="cashBox" hidden></div>
+   <div class="flag no" id="normNote" hidden></div>
    <div class="card" id="levers" hidden></div>
    <div class="btns">
     <button type="button" class="btn pri" id="print">Rapport PDF</button>
@@ -274,7 +276,9 @@ footer a{color:#fff}
 const PREMIUM_BANDS = [ // RPV max (%) -> prime de base SCHL, location standard, achat/refinancement (en vigueur 14 juillet 2025)
   [65, 2.60], [70, 2.85], [75, 3.35], [80, 4.35], [85, 5.35], [90, 5.90], [100, 6.15]
 ];
-const NORMES={vacancy:3,mgmtPct:4.25,maintPerUnit:700,cmhcOtherPct:1,feePerUnit:150,surcharge:0.25,tvqPrime:9};
+const NORMES_SCHL={vacancy:3,mgmtPct:4.25,maintPerUnit:700,cmhcOtherPct:1}; // normes SCHL : valeurs par défaut, modifiables
+const FIXES={feePerUnit:150,surcharge:0.25,tvqPrime:9}; // fixes
+const NORMES={...NORMES_SCHL,...FIXES};
 const MAJ3=[[62900,.5],[315000,1],[500000,1.5],[Infinity,3]]; // 3 % au-delà de 500 000 $
 const MUTATION={ // barèmes 2026 (à confirmer avec le notaire)
  mtl:{label:'Montréal',b:[[62900,.5],[315000,1],[552300,1.5],[1104700,2],[2136500,2.5],[3113000,3.5],[Infinity,4]]},
@@ -397,9 +401,9 @@ const num=(n,d=2)=>isFinite(n)?n.toLocaleString('fr-CA',{minimumFractionDigits:d
 
 const SECTIONS=[
  {t:'Immeuble',items:[['price',"Prix d'achat",'$'],['lendValue','Valeur de prêt SCHL (si connue)','$',"Fixée par l'évaluation agréée. Vide = prix d'achat."],['muni','Municipalité (droits de mutation)','select'],['muniRate','Taux majoré au-delà de 500 000 $ (max 3 %)','%']]},
- {t:'Logements et loyers',note:'Un logement par ligne, loyer par mois selon le bail. Cochez « Vacant » si le montant est un loyer de marché estimé.',items:[['units','','rentroll'],['rPark','Stationnement (total par mois)','$'],['rStor','Rangements (total par mois)','$'],['rLaund','Buanderie (total par mois)','$'],['rOther','Autres revenus (total par mois)','$'],['vacancy','Vacance et mauvaises créances (fixe)','%']]},
+ {t:'Logements et loyers',note:'Un logement par ligne, loyer par mois selon le bail. Cochez « Vacant » si le montant est un loyer de marché estimé.',items:[['units','','rentroll'],['rPark','Stationnement (total par mois)','$'],['rStor','Rangements (total par mois)','$'],['rLaund','Buanderie (total par mois)','$'],['rOther','Autres revenus (total par mois)','$'],['vacancy','Vacance et mauvaises créances','%','Norme SCHL : 3 %.']]},
  {t:'Dépenses par année',note:'Montants réels de l\'année. Laissez vide ce qui est payé par les locataires.',items:[['eTaxM','Taxes municipales','$'],['eTaxS','Taxes scolaires','$'],['eIns','Assurances','$'],['eElec','Électricité','$'],['eHeat','Chauffage','$'],['eSnow','Déneigement','$'],['eJan','Conciergerie','$'],['eOther','Autres (internet, gazon, ascenseur…)','$']]},
- {t:'Normes SCHL (fixes)',lock:1,note:'La SCHL remplace la gestion et l\'entretien réels par ces montants standards. Ils ne peuvent pas être modifiés.',items:[['mgmtPct','Gestion (% des revenus bruts effectifs)','%'],['maintPerUnit','Entretien par logement','$'],['cmhcOtherPct','Autres coûts SCHL (% des revenus bruts effectifs)','%']]},
+ {t:'Normes SCHL',note:'La SCHL remplace la gestion et l\'entretien réels par ces montants standards. Vous pouvez les modifier pour tester un scénario, mais le prêteur utilisera normalement les normes SCHL.',items:[['mgmtPct','Gestion (% des revenus bruts effectifs)','%'],['maintPerUnit','Entretien par logement','$'],['cmhcOtherPct','Autres coûts SCHL (% des revenus bruts effectifs)','%']]},
  {t:'Financement',items:[['rateC','Taux SCHL, terme 5 ans','%'],['appr','Plus-value annuelle prévue','%'],['noiOverride','Revenu net connu (optionnel, remplace le calcul)','$']]},
  {t:"Frais d'achat (estimations)",note:'Vos coûts habituels pour un multilogement. Remplacez-les par vos soumissions.',items:[['fNot','Notaire','$'],['fApp','Évaluation agréée (exigée par le prêteur)','$'],['fInsp','Inspection','$'],['fEnv','Évaluation environnementale phase 1','$'],['fEnergy','Étude d\'efficacité énergétique','$','MLI Select seulement.'],['fBroker','Commission du courtier hypothécaire','%','Habituellement 0,5 % ou 1 % du montant total du prêt. Mettez 0 s\'il n\'y en a pas.'],['fBrokerTax','Taxes sur la commission','%','TPS 5 % + TVQ 9,975 %. Mettez 0 si la facture du courtier n\'a pas de taxes.'],['fOther','Autres frais (avocat, ajustements)','$']]}
 ];
@@ -413,18 +417,21 @@ let units=[], sel='s100', last=null, undo=null;
 
 function fieldRow(s,[k,l,u,help]){
  if(u==='rentroll')return `<div class="rr"><table class="rrt"><thead><tr><th>#</th><th>Loyer / mois</th><th>Vacant</th><th></th></tr></thead><tbody id="rrBody"></tbody><tfoot><tr><td></td><td id="rrTot"></td><td colspan="2" id="rrCnt" style="text-align:left;font-weight:400;color:var(--mute)"></td></tr></tfoot></table><div class="rr-add"><button type="button" class="btn" id="rrAdd">+ Ajouter un logement</button><span>ou</span><input id="rrN" inputmode="numeric" aria-label="Nombre de logements à ajouter" placeholder="Nb"><span>logements à</span><input id="rrR" inputmode="decimal" aria-label="Loyer par mois de ces logements" placeholder="Loyer"><span>$</span><button type="button" class="btn" id="rrFill">Ajouter</button></div></div>`;
- const lk=s.lock||(k in NORMES);
+ const lk=s.lock||(k in FIXES);
  const lab=`<label for="${k}">${l}${help?`<small>${help}</small>`:''}</label>`;
  if(u==='select')return `<div class="row">${lab}<select id="${k}" class="selbox">${Object.entries(MUTATION).map(([id,m])=>`<option value="${id}">${m.label}</option>`).join('')}</select></div>`;
  return `<div class="row" id="row-${k}">${lab}<div class="inp${lk?' lock':''}"><input id="${k}" name="${k}" inputmode="decimal"${lk?' readonly tabindex="-1" aria-readonly="true"':''}><span>${u}</span></div></div>`+(k==='price'?'<div class="ve" id="veHint" aria-live="polite"></div>':'');
 }
 $('fields').innerHTML=SECTIONS.map((s,si)=>`<fieldset><legend><span class="n">${si+1}</span>${s.t}</legend>${s.note?`<p class="fs-note">${s.note}</p>`:''}${s.items.map(it=>fieldRow(s,it)).join('')}</fieldset>`).join('');
+$('row-cmhcOtherPct').insertAdjacentHTML('afterend','<div class="normbar"><span id="normWarn" aria-live="polite"></span><button type="button" class="btn" id="normReset" hidden>Remettre les normes SCHL</button></div>');
+$('normReset').addEventListener('click',()=>{for(const k in NORMES_SCHL)$(k).value=fmtField(k,NORMES_SCHL[k]);undo=null;calc();toast('Normes SCHL remises')});
 const ADV=[['ltv','RPV max (%)'],['amort','Amortissement (ans)'],['dcr','RCD minimum'],['discount','Escompte prime (%)']];
 $('advtable').innerHTML=`<thead><tr><th>Programme</th>${ADV.map(a=>`<th>${a[1]}</th>`).join('')}</tr></thead><tbody>${scen.map(s=>`<tr><td>${s.name}</td>${ADV.map(([k])=>`<td>${k==='discount'&&!s.cmhc?'—':`<span class="advv">${String(s[k]).replace('.',',')}</span>`}</td>`).join('')}</tr>`).join('')}</tbody>`;
 $('chips').innerHTML=scen.map(s=>`<button type="button" class="chip" data-id="${s.id}" aria-pressed="${s.id===sel}">${s.short}</button>`).join('');
 
 function fmtField(k,v){if(v===''||v===null||v===undefined)return '';const n=parse(v);return MONEY_KEYS.has(k)?Math.round(n).toLocaleString('fr-CA'):String(n).replace('.',',')}
-function applyNormes(){for(const k in NORMES)$(k).value=fmtField(k,NORMES[k])}
+function applyNormes(){for(const k in FIXES)$(k).value=fmtField(k,FIXES[k])}
+function normCheck(){const d=Object.keys(NORMES_SCHL).filter(k=>Math.abs(parse($(k).value)-NORMES_SCHL[k])>1e-9);$('normWarn').textContent=d.length?'Valeurs modifiées : différentes des normes SCHL.':'Normes SCHL standards.';$('normWarn').className=d.length?'bad':'';$('normReset').hidden=!d.length;const n=$('normNote');n.hidden=!d.length;if(d.length)n.innerHTML=`<strong>Normes SCHL modifiées</strong>Ce calcul utilise vacance ${pct(parse($('vacancy').value),2)}, gestion ${pct(parse($('mgmtPct').value),2)}, autres coûts ${pct(parse($('cmhcOtherPct').value),2)} et entretien ${money(parse($('maintPerUnit').value))} par logement. Le prêteur utilisera normalement vacance ${pct(NORMES_SCHL.vacancy,0)}, gestion ${pct(NORMES_SCHL.mgmtPct)}, autres coûts ${pct(NORMES_SCHL.cmhcOtherPct,0)} et entretien ${money(NORMES_SCHL.maintPerUnit)}.`;return d.length}
 function muniRow(){$('row-muniRate').hidden=$('muni').value!=='maj'}
 
 // Rôle des loyers
@@ -451,7 +458,7 @@ function setState(st){
  drawRR();muniRow();
 }
 function read(){
- const o={};for(const k of NUM_KEYS)o[k]=parse($(k).value);Object.assign(o,NORMES);
+ const o={};for(const k of NUM_KEYS)o[k]=parse($(k).value);Object.assign(o,FIXES);
  o.units=units.length;o.rRes=units.reduce((a,u)=>a+u.r,0);o.vacantUnits=units.filter(u=>u.x).length;
  o.muni=$('muni').value;o.addr=$('addr').value.trim();return o;
 }
@@ -471,7 +478,7 @@ $('dDel').addEventListener('click',e=>{const name=$('deals').value;if(!name){toa
 
 // Calcul et affichage
 function calc(){
- const v=read();
+ const v=read();normCheck();
  const mutation=v.price>0?mutationTax(v.price,v.muni,v.muniRate):0;
  const acqFees=v.fNot+v.fApp+v.fInsp+v.fEnv+v.fOther;
  const P=computeProperty({price:v.price,lendValue:v.lendValue,units:v.units,revenues:[v.rRes,v.rPark,v.rStor,v.rLaund,v.rOther].map(x=>x*12),vacancy:v.vacancy,expenses:[v.eTaxM,v.eTaxS,v.eIns,v.eElec,v.eHeat,v.eSnow,v.eJan,v.eOther],mgmtPct:v.mgmtPct,maintPerUnit:v.maintPerUnit,cmhcOtherPct:v.cmhcOtherPct,noiOverride:v.noiOverride,feePerUnit:v.feePerUnit,surcharge:v.surcharge,appr:v.appr,tvqPrime:v.tvqPrime,mutation,acqFees,energyFee:v.fEnergy,brokerPct:v.fBroker,brokerTax:v.fBrokerTax});
@@ -577,7 +584,7 @@ function drawLevers(){
  }
  box.innerHTML=`<h3>${L.reached?'Marge de négociation':'Pour atteindre 95 %'}</h3><p class="lv-sub">${t.alt?`Calculé avec ${t.s.name}, le programme qui permet 95 %. `:''}${L.reached?'':(L.lvShort?'':'Chaque option suffit à elle seule. ')+'« Essayer » change les champs pour voir le résultat.'}</p>`+
   items.map(([a,b,k])=>`<div class="lv"><div><b>${a}</b><span>${b}</span></div>${k?`<button type="button" data-apply="${k}">Essayer</button>`:''}</div>`).join('')+
-  `<div class="lv-fixed"><b>Ne peut pas être changé</b><span>Normes SCHL : gestion ${pct(NORMES.mgmtPct)} et autres coûts ${pct(NORMES.cmhcOtherPct,0)} des revenus bruts effectifs, entretien ${money(NORMES.maintPerUnit)} par logement · RCD minimum ${num(t.s.dcr)} · RPV maximal ${pct(t.s.ltv,0)} · amortissement maximal ${t.s.amort} ans · valeur de prêt fixée par l'évaluation, pas par le prix.</span></div>`+
+  `<div class="lv-fixed"><b>Ne peut pas être changé</b><span>Normes SCHL utilisées par le prêteur : vacance ${pct(NORMES_SCHL.vacancy,0)}, gestion ${pct(NORMES_SCHL.mgmtPct)} et autres coûts ${pct(NORMES_SCHL.cmhcOtherPct,0)} des revenus bruts effectifs, entretien ${money(NORMES_SCHL.maintPerUnit)} par logement · RCD minimum ${num(t.s.dcr)} · RPV maximal ${pct(t.s.ltv,0)} · amortissement maximal ${t.s.amort} ans · valeur de prêt fixée par l'évaluation, pas par le prix.</span></div>`+
   (undo?`<button type="button" class="lv-undo" id="lvUndo">Annuler le changement</button>`:'');
 }
 $('levers').addEventListener('click',e=>{
